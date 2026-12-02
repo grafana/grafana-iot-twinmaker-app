@@ -1,4 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>grafana/grafana-renovate-config//presets/data-sources/base"]
+  "extends": ["github>grafana/grafana-renovate-config//presets/data-sources/base"],
+  "packageRules": [
+    {
+      "description": "react-router is externalized and provided by Grafana at runtime; v7 is incompatible with react-router-dom v6 / @grafana/ui's v5-compat",
+      "matchPackageNames": ["react-router", "react-router-dom", "react-router-dom-v5-compat"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
 }
