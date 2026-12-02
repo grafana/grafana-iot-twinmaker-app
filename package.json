@@ -99,7 +99,7 @@
     "@grafana/data": "13.1.1",
     "@grafana/plugin-ui": "^0.17.3",
     "@grafana/runtime": "13.1.1",
-    "@grafana/scenes": "8.13.5",
+    "@grafana/scenes": "9.3.0",
     "@grafana/schema": "13.1.1",
     "@grafana/ui": "13.1.1",
     "@iot-app-kit/core": "10.13.1",
