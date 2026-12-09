@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- chore: add `dsconfig` configuration schema and generated artifacts for the nested AWS IoT TwinMaker datasource
+
 ## 3.0.1
 
 - fix(deps): bump @grafana/aws-sdk to 0.13.1

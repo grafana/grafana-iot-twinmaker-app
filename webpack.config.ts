@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import CopyWebpackPlugin from 'copy-webpack-plugin';
 import type { Configuration } from 'webpack';
 import { merge } from 'webpack-merge';
 import WebpackShellPluginNext from 'webpack-shell-plugin-next';
@@ -31,6 +32,26 @@ const config = async (env): Promise<Configuration> => {
       },
     },
     plugins: [
+      new CopyWebpackPlugin({
+        patterns: [
+          {
+            from: '../pkg/schema/dsconfig.json',
+            to: './datasource/schema/dsconfig.json',
+          },
+          {
+            from: '../pkg/schema/schema.gen.json',
+            to: './datasource/schema/v0alpha1.json',
+          },
+          {
+            from: '../pkg/schema/settings.gen.json',
+            to: './datasource/schema/v0alpha1/settings.json',
+          },
+          {
+            from: '../pkg/schema/settings.examples.gen.json',
+            to: './datasource/schema/v0alpha1/settings.examples.json',
+          },
+        ],
+      }),
       new WebpackShellPluginNext({
       onBuildEnd:{
         scripts: ['npx matterport-assets dist/static/matterport'],

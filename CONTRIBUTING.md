@@ -57,3 +57,20 @@ To build the plugin with `development` mode, change the mode in [webpack.config.
 1. `npx playwright install --with-deps`
 1. `npm run server`
 1. `npm run e2e`
+
+## Datasource configuration schema
+
+The nested AWS IoT TwinMaker datasource (`grafana-iot-twinmaker-datasource`) declares its configuration schema in `pkg/schema/dsconfig.json` using [`github.com/grafana/dsconfig/schema`](https://github.com/grafana/dsconfig).
+
+When adding or changing datasource settings:
+
+1. Update `pkg/schema/dsconfig.json` (and `pkg/schema/dsconfig_test.go` if struct fields, secure keys, or examples changed).
+2. Regenerate the derived artifacts (`schema.gen.json`, `settings.gen.json`, `settings.examples.gen.json`):
+   ```bash
+   go generate ./pkg/schema/...
+   ```
+3. Run the conformance test suite to verify the schema matches the Go settings model and generated artifacts are in sync:
+   ```bash
+   go test ./pkg/schema/...
+   ```
+4. `webpack.config.ts` packages the schema artifacts into `dist/datasource/schema/` alongside the nested datasource's `plugin.json`.

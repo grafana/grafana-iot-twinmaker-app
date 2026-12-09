@@ -10,6 +10,7 @@
     "node_modules/**",
     "package.json",
     "pkg/**/*_test.go",
+    "pkg/schema/*.gen.json",
     "provisioning/**/*.yaml",
     "**/testdata/*.json",
     "**/dashboards/*.json",
@@ -78,6 +79,8 @@
     "dompurify",
     "drei",
     "webcomponent",
-    "smol"
+    "smol",
+    "dsconfig",
+    "creds"
   ]
 }
