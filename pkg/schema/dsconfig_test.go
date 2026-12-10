@@ -45,6 +45,8 @@ var settingsExamples = &sdkSchema.SettingsExamples{
 				Summary:     "AWS SDK Default with Assume Role",
 				Description: "Connect to an AWS IoT TwinMaker workspace using the default AWS credential chain and a required workspace-scoped IAM role.",
 				Value: map[string]any{
+					"apiVersion": "datasource.grafana.app/v0alpha1",
+					"kind":       "DataSource",
 					"metadata": map[string]any{
 						"name": "twinmaker-default",
 					},
@@ -64,6 +66,8 @@ var settingsExamples = &sdkSchema.SettingsExamples{
 				Summary:     "Access and Secret Key with Writer Role",
 				Description: "Authenticate with static AWS access keys, assume a read role for workspace queries, and configure an optional writer role for alarm threshold updates.",
 				Value: map[string]any{
+					"apiVersion": "datasource.grafana.app/v0alpha1",
+					"kind":       "DataSource",
 					"metadata": map[string]any{
 						"name": "twinmaker-keys-writer",
 					},
@@ -92,6 +96,8 @@ var settingsExamples = &sdkSchema.SettingsExamples{
 				Summary:     "Credentials File with PDC",
 				Description: "Use a named AWS credentials profile with Grafana Private Data source Connect (Secure Socks Proxy).",
 				Value: map[string]any{
+					"apiVersion": "datasource.grafana.app/v0alpha1",
+					"kind":       "DataSource",
 					"metadata": map[string]any{
 						"name": "twinmaker-creds-pdc",
 					},

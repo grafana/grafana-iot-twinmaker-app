@@ -12,7 +12,7 @@
           "assumeRoleArn": {
             "description": "Required. ARN of the IAM role to assume for reading AWS IoT TwinMaker workspace data and minting temporary STS session tokens. Must have permissions scoped to the target TwinMaker workspace.",
             "type": "string",
-            "pattern": "^arn:aws[a-zA-Z-]*:iam::[0-9]{12}:role/.+$"
+            "minLength": 1
           },
           "assumeRoleArnWriter": {
             "description": "Optional. ARN of an IAM role to assume when writing property values (for example, alarm thresholds via the Alarm Configuration Panel) in AWS IoT TwinMaker. Omit for read-only datasources.",

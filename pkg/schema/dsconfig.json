@@ -99,9 +99,9 @@
       "required": true,
       "validations": [
         {
-          "type": "pattern",
-          "pattern": "^arn:aws[a-zA-Z-]*:iam::[0-9]{12}:role/.+$",
-          "message": "Must be a valid IAM role ARN, e.g. arn:aws:iam::123456789012:role/MyRole"
+          "type": "length",
+          "min": 1,
+          "message": "Assume Role ARN is required"
         }
       ],
       "ui": {
@@ -247,10 +247,6 @@
   "instructions": [
     {
       "msg": "Authentication uses jsonData.authType: 'default' (AWS SDK Default credential chain), 'keys' (Access & secret key; store accessKey and secretKey in secureJsonData - sessionToken is not supported), 'credentials' (Credentials file; optionally set jsonData.profile), or 'ec2_iam_role' (Workspace IAM Role). Legacy values 'arn' (mapped to 'default') and 'sharedCreds' (mapped to 'credentials') are deprecated - do not select them for new datasources. 'grafana_assume_role' (Grafana Assume Role) is not supported by AWS IoT TwinMaker. Unlike other AWS datasources, jsonData.assumeRoleArn is REQUIRED for TwinMaker (used to assume a workspace-scoped IAM role and mint STS session tokens); always use the camelCase spelling 'assumeRoleArn', not 'assumeRoleARN'. Note that externalId is not sent on STS session-token calls, so role trust policies requiring sts:ExternalId will fail health checks. Never put secret values (accessKey, secretKey) in jsonData.",
-      "tags": ["llm", "auth"]
-    },
-    {
-      "msg": "Both jsonData.workspaceId and jsonData.assumeRoleArn are required for health checks to succeed. Set jsonData.assumeRoleArnWriter only when write access (such as updating alarm thresholds via the Alarm Configuration Panel) is needed.",
       "tags": ["llm", "auth"]
     }
   ]

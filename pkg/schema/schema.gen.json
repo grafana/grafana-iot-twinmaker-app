@@ -14,7 +14,7 @@
             "assumeRoleArn": {
               "description": "Required. ARN of the IAM role to assume for reading AWS IoT TwinMaker workspace data and minting temporary STS session tokens. Must have permissions scoped to the target TwinMaker workspace.",
               "type": "string",
-              "pattern": "^arn:aws[a-zA-Z-]*:iam::[0-9]{12}:role/.+$"
+              "minLength": 1
             },
             "assumeRoleArnWriter": {
               "description": "Optional. ARN of an IAM role to assume when writing property values (for example, alarm thresholds via the Alarm Configuration Panel) in AWS IoT TwinMaker. Omit for read-only datasources.",
@@ -91,6 +91,8 @@
         "summary": "Access and Secret Key with Writer Role",
         "description": "Authenticate with static AWS access keys, assume a read role for workspace queries, and configure an optional writer role for alarm threshold updates.",
         "value": {
+          "apiVersion": "datasource.grafana.app/v0alpha1",
+          "kind": "DataSource",
           "metadata": {
             "name": "twinmaker-keys-writer"
           },
@@ -117,6 +119,8 @@
         "summary": "AWS SDK Default with Assume Role",
         "description": "Connect to an AWS IoT TwinMaker workspace using the default AWS credential chain and a required workspace-scoped IAM role.",
         "value": {
+          "apiVersion": "datasource.grafana.app/v0alpha1",
+          "kind": "DataSource",
           "metadata": {
             "name": "twinmaker-default"
           },
@@ -134,6 +138,8 @@
         "summary": "Credentials File with PDC",
         "description": "Use a named AWS credentials profile with Grafana Private Data source Connect (Secure Socks Proxy).",
         "value": {
+          "apiVersion": "datasource.grafana.app/v0alpha1",
+          "kind": "DataSource",
           "metadata": {
             "name": "twinmaker-creds-pdc"
           },
