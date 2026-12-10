@@ -1,0 +1,253 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/dsconfig/refs/tags/dsconfig/v0.0.14/dsconfig/schema.json",
+  "schemaVersion": "v1",
+  "pluginType": "grafana-iot-twinmaker-datasource",
+  "pluginName": "AWS IoT TwinMaker",
+  "docURL": "https://grafana.com/grafana/plugins/grafana-iot-twinmaker-app/",
+  "baseFields": [
+    {
+      "from": "aws_sdk_settings",
+      "exclude": [
+        "aws_sdk_settings.sessionToken",
+        "aws_sdk_settings.usePerDatasourceExternalId",
+        "aws_sdk_settings.grafanaExternalId",
+        "aws_sdk_settings.proxyType",
+        "aws_sdk_settings.proxyUrl",
+        "aws_sdk_settings.proxyUsername",
+        "aws_sdk_settings.proxyPassword"
+      ],
+      "patch": {
+        "aws_sdk_settings.defaultRegion": {
+          "defaultValue": "us-east-1",
+          "description": "AWS region containing your IoT TwinMaker workspace (standard regions: ap-south-1, ap-northeast-1, ap-northeast-2, ap-southeast-1, ap-southeast-2, eu-central-1, eu-west-1, us-east-1, us-west-2, us-gov-west-1, cn-north-1; custom regions are also accepted). Defaults to `us-east-1` when omitted."
+        },
+        "aws_sdk_settings.endpoint": {
+          "description": "Optional custom HTTPS endpoint URL for the AWS IoT TwinMaker service (for example, a VPC endpoint or FIPS endpoint). Must include the URL scheme (e.g. https://iottwinmaker.us-east-1.amazonaws.com). Not used for STS calls.",
+          "placeholder": "https://iottwinmaker.{region}.amazonaws.com"
+        },
+        "aws_sdk_settings.externalId": {
+          "description": "Optional external ID passed when the TwinMaker API clients assume `assumeRoleArn` or `assumeRoleArnWriter`. Note: the backend's STS session-token calls (used by health checks, scenes, and panels) do not currently send `externalId`, so IAM role trust policies that require `sts:ExternalId` will fail health checks."
+        }
+      }
+    }
+  ],
+  "fields": [
+    {
+      "id": "aws_sdk_settings.authType",
+      "key": "authType",
+      "label": "Authentication Provider",
+      "description": "Specify which AWS credentials chain to use. Defaults to `default` when omitted or empty. Legacy values `arn` (mapped to `default`) and `sharedCreds` (mapped to `credentials`) are deprecated and should not be selected for new datasources. `grafana_assume_role` is not supported by AWS IoT TwinMaker.",
+      "valueType": "string",
+      "target": "jsonData",
+      "role": "auth.discriminator",
+      "defaultValue": "default",
+      "validations": [
+        {
+          "type": "allowedValues",
+          "values": [
+            "default",
+            "keys",
+            "credentials",
+            "sharedCreds",
+            "ec2_iam_role",
+            "arn"
+          ]
+        }
+      ],
+      "ui": {
+        "component": "select",
+        "options": [
+          {
+            "label": "Workspace IAM Role",
+            "value": "ec2_iam_role"
+          },
+          {
+            "label": "AWS SDK Default",
+            "value": "default"
+          },
+          {
+            "label": "Access & secret key",
+            "value": "keys"
+          },
+          {
+            "label": "Credentials file",
+            "value": "credentials"
+          }
+        ]
+      }
+    },
+    {
+      "id": "aws_sdk_settings.profile",
+      "key": "profile",
+      "label": "Credentials Profile Name",
+      "description": "Credentials profile name, as specified in ~/.aws/credentials, leave blank for default.",
+      "valueType": "string",
+      "target": "jsonData",
+      "dependsOn": "aws_sdk_settings.authType == 'credentials' || aws_sdk_settings.authType == 'sharedCreds'",
+      "ui": {
+        "component": "input",
+        "placeholder": "default"
+      }
+    },
+    {
+      "id": "aws_sdk_settings.assumeRoleArn",
+      "key": "assumeRoleArn",
+      "label": "Assume Role ARN",
+      "description": "Required. ARN of the IAM role to assume for reading AWS IoT TwinMaker workspace data and minting temporary STS session tokens. Must have permissions scoped to the target TwinMaker workspace.",
+      "valueType": "string",
+      "target": "jsonData",
+      "required": true,
+      "validations": [
+        {
+          "type": "length",
+          "min": 1,
+          "message": "Assume Role ARN is required"
+        }
+      ],
+      "ui": {
+        "component": "input",
+        "placeholder": "arn:aws:iam:*"
+      }
+    },
+    {
+      "id": "jsonData.region",
+      "key": "region",
+      "description": "Backend-only override of defaultRegion. When empty or 'default', the backend falls back to defaultRegion (and then 'us-east-1'). Set defaultRegion instead.",
+      "valueType": "string",
+      "target": "jsonData",
+      "tags": ["backend-only"]
+    },
+    {
+      "id": "jsonData.workspaceId",
+      "key": "workspaceId",
+      "label": "Workspace",
+      "description": "AWS IoT TwinMaker workspace ID. Required for health checks and used as the default workspace for queries, scenes, and resource lookups.",
+      "valueType": "string",
+      "target": "jsonData",
+      "required": true,
+      "ui": {
+        "component": "select",
+        "allowCustom": true,
+        "placeholder": "Select a workspace"
+      }
+    },
+    {
+      "id": "jsonData.assumeRoleArnWriter",
+      "key": "assumeRoleArnWriter",
+      "label": "Assume Role ARN Write",
+      "description": "Optional. ARN of an IAM role to assume when writing property values (for example, alarm thresholds via the Alarm Configuration Panel) in AWS IoT TwinMaker. Omit for read-only datasources.",
+      "valueType": "string",
+      "target": "jsonData",
+      "validations": [
+        {
+          "type": "pattern",
+          "pattern": "^(arn:aws[a-zA-Z-]*:iam::[0-9]{12}:role/.+)?$",
+          "message": "When set, must be a valid IAM role ARN, e.g. arn:aws:iam::123456789012:role/MyWriterRole"
+        }
+      ],
+      "ui": {
+        "component": "input",
+        "placeholder": "arn:aws:iam:*"
+      }
+    },
+    {
+      "id": "jsonData.enableSecureSocksProxy",
+      "key": "enableSecureSocksProxy",
+      "label": "Enable Secure Socks Proxy",
+      "description": "Route connections to AWS IoT TwinMaker through Grafana's Secure Socks Proxy (Private Data source Connect / PDC). Only available when Secure Socks Proxy is enabled on the Grafana instance.",
+      "valueType": "boolean",
+      "target": "jsonData",
+      "defaultValue": false,
+      "ui": {
+        "component": "switch"
+      }
+    },
+    {
+      "id": "jsonData.secureSocksProxyUsername",
+      "key": "secureSocksProxyUsername",
+      "label": "Secure Socks Proxy username",
+      "description": "Optional username forwarded to Grafana's Secure Socks Proxy (PDC) when enableSecureSocksProxy is enabled. Configured via provisioning or API only (not shown in the UI).",
+      "valueType": "string",
+      "target": "jsonData",
+      "dependsOn": "jsonData.enableSecureSocksProxy == true",
+      "tags": ["provisioning-only"]
+    }
+  ],
+  "groups": [
+    {
+      "id": "authentication",
+      "title": "Authentication",
+      "order": 1,
+      "ui": { "icon": "lock" },
+      "fieldRefs": [
+        "aws_sdk_settings.authType",
+        "aws_sdk_settings.profile",
+        "aws_sdk_settings.accessKey",
+        "aws_sdk_settings.secretKey"
+      ]
+    },
+    {
+      "id": "assume-role",
+      "title": "Assume Role",
+      "order": 2,
+      "ui": { "icon": "shield" },
+      "fieldRefs": [
+        "aws_sdk_settings.assumeRoleArn",
+        "aws_sdk_settings.externalId"
+      ]
+    },
+    {
+      "id": "connection",
+      "title": "Connection",
+      "order": 3,
+      "ui": { "icon": "plug" },
+      "fieldRefs": [
+        "aws_sdk_settings.endpoint",
+        "aws_sdk_settings.defaultRegion"
+      ]
+    },
+    {
+      "id": "pdc",
+      "title": "Private Data source Connect (PDC)",
+      "order": 4,
+      "optional": true,
+      "fieldRefs": [
+        "jsonData.enableSecureSocksProxy",
+        "jsonData.secureSocksProxyUsername"
+      ]
+    },
+    {
+      "id": "twinmaker-settings",
+      "title": "TwinMaker Settings",
+      "order": 5,
+      "fieldRefs": [
+        "jsonData.workspaceId",
+        "jsonData.assumeRoleArnWriter"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "type": "group",
+      "fields": [
+        "aws_sdk_settings.assumeRoleArn",
+        "aws_sdk_settings.externalId"
+      ],
+      "description": "STS assume-role parameters - externalId is passed when TwinMaker API clients assume assumeRoleArn or assumeRoleArnWriter, but is not sent on STS session-token calls."
+    },
+    {
+      "type": "group",
+      "fields": [
+        "jsonData.enableSecureSocksProxy",
+        "jsonData.secureSocksProxyUsername"
+      ],
+      "description": "Secure Socks Proxy (PDC) settings - secureSocksProxyUsername only applies when enableSecureSocksProxy is true."
+    }
+  ],
+  "instructions": [
+    {
+      "msg": "Authentication uses jsonData.authType: 'default' (AWS SDK Default credential chain), 'keys' (Access & secret key; store accessKey and secretKey in secureJsonData - sessionToken is not supported), 'credentials' (Credentials file; optionally set jsonData.profile), or 'ec2_iam_role' (Workspace IAM Role). Legacy values 'arn' (mapped to 'default') and 'sharedCreds' (mapped to 'credentials') are deprecated - do not select them for new datasources. 'grafana_assume_role' (Grafana Assume Role) is not supported by AWS IoT TwinMaker. Unlike other AWS datasources, jsonData.assumeRoleArn is REQUIRED for TwinMaker (used to assume a workspace-scoped IAM role and mint STS session tokens); always use the camelCase spelling 'assumeRoleArn', not 'assumeRoleARN'. Note that externalId is not sent on STS session-token calls, so role trust policies requiring sts:ExternalId will fail health checks. Never put secret values (accessKey, secretKey) in jsonData.",
+      "tags": ["llm", "auth"]
+    }
+  ]
+}

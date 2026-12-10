@@ -1,0 +1,72 @@
+{
+  "examples": {
+    "access-and-secret-key-with-writer": {
+      "summary": "Access and Secret Key with Writer Role",
+      "description": "Authenticate with static AWS access keys, assume a read role for workspace queries, and configure an optional writer role for alarm threshold updates.",
+      "value": {
+        "apiVersion": "datasource.grafana.app/v0alpha1",
+        "kind": "DataSource",
+        "metadata": {
+          "name": "twinmaker-keys-writer"
+        },
+        "secure": {
+          "accessKey": {
+            "create": "YOUR_AWS_ACCESS_KEY_ID"
+          },
+          "secretKey": {
+            "create": "YOUR_AWS_SECRET_ACCESS_KEY"
+          }
+        },
+        "spec": {
+          "jsonData": {
+            "assumeRoleArn": "arn:aws:iam::123456789012:role/TwinMakerReadRole",
+            "assumeRoleArnWriter": "arn:aws:iam::123456789012:role/TwinMakerWriteRole",
+            "authType": "keys",
+            "defaultRegion": "us-west-2",
+            "workspaceId": "FactoryFloor01"
+          }
+        }
+      }
+    },
+    "aws-sdk-default": {
+      "summary": "AWS SDK Default with Assume Role",
+      "description": "Connect to an AWS IoT TwinMaker workspace using the default AWS credential chain and a required workspace-scoped IAM role.",
+      "value": {
+        "apiVersion": "datasource.grafana.app/v0alpha1",
+        "kind": "DataSource",
+        "metadata": {
+          "name": "twinmaker-default"
+        },
+        "spec": {
+          "jsonData": {
+            "assumeRoleArn": "arn:aws:iam::123456789012:role/TwinMakerDashboardRole",
+            "authType": "default",
+            "defaultRegion": "us-east-1",
+            "workspaceId": "CookieFactory"
+          }
+        }
+      }
+    },
+    "credentials-file-with-pdc": {
+      "summary": "Credentials File with PDC",
+      "description": "Use a named AWS credentials profile with Grafana Private Data source Connect (Secure Socks Proxy).",
+      "value": {
+        "apiVersion": "datasource.grafana.app/v0alpha1",
+        "kind": "DataSource",
+        "metadata": {
+          "name": "twinmaker-creds-pdc"
+        },
+        "spec": {
+          "jsonData": {
+            "assumeRoleArn": "arn:aws:iam::123456789012:role/TwinMakerDashboardRole",
+            "authType": "credentials",
+            "defaultRegion": "eu-west-1",
+            "enableSecureSocksProxy": true,
+            "profile": "twinmaker-prod",
+            "workspaceId": "PlantEU01"
+          }
+        }
+      }
+    }
+  }
+}
