@@ -127,19 +127,19 @@
     "uuid": "^11.1.1",
     "echarts": "^6.1.0",
     "@synchro-charts/core": {
-      "minimatch": "3.1.4"
+      "minimatch": "11.0.25"
     },
     "@eslint/config-array": {
-      "minimatch": "3.1.4"
+      "minimatch": "11.0.25"
     },
     "@eslint/eslintrc": {
-      "minimatch": "3.1.4"
+      "minimatch": "11.0.25"
     },
     "@iot-app-kit/charts-core": {
-      "minimatch": "9.0.7"
+      "minimatch": "11.0.25"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "9.0.7"
+      "minimatch": "11.0.25"
     },
     "glob@^10.2.2": "11.1.0",
     "glob@^10.3.10": "11.1.0",
